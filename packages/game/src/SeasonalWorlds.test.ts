@@ -172,4 +172,13 @@ describe("seasonal worlds", () => {
       isSeasonalEventAvailable(halloween, new Date("2026-11-04T12:00:00Z")),
     ).toBe(false);
   });
+  it("activates winter at local midnight on December 1", () => {
+    const beforeMidnight = new Date(2026, 10, 30, 23, 59, 59);
+    const afterMidnight = new Date(2026, 11, 1, 0, 0, 1);
+
+    expect(isSeasonalEventPublished(christmas, beforeMidnight)).toBe(false);
+    expect(isSeasonalEventPublished(christmas, afterMidnight)).toBe(true);
+    expect(isSeasonalEventAvailable(christmas, beforeMidnight)).toBe(false);
+    expect(isSeasonalEventAvailable(christmas, afterMidnight)).toBe(true);
+  });
 });
