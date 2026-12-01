@@ -13,7 +13,7 @@ export const updateSW = registerSW({
   },
 });
 
-export type UpdateCheckStatus = "available" | "none" | "checking" | "unsupported" | "error";
+export type UpdateCheckStatus = "available" | "none" | "unsupported" | "error";
 
 export async function checkForUpdates(): Promise<UpdateCheckStatus> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
