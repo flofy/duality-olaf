@@ -80,6 +80,9 @@ importers:
   packages/level-format: {}
 
 packages:
+  "@flofy/pwa-kit@git+https://github.com/flofy/pwa-kit.git#d4b19ce9686b4af65fdaed13a2deb31f74067b59":
+    resolution: {commit: d4b19ce9686b4af65fdaed13a2deb31f74067b59, repo: https://github.com/flofy/pwa-kit.git}
+    version: 0.1.0
 
   '@ampproject/remapping@2.3.0':
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
@@ -2959,6 +2962,7 @@ packages:
     resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
 
 snapshots:
+  "@flofy/pwa-kit@git+https://github.com/flofy/pwa-kit.git#d4b19ce9686b4af65fdaed13a2deb31f74067b59": {}
 
   '@ampproject/remapping@2.3.0':
     dependencies:
