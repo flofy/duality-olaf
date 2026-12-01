@@ -21,7 +21,8 @@ export async function checkForUpdates(): Promise<UpdateCheckStatus> {
   }
 
   try {
-    const registration = swRegistration ?? (await navigator.serviceWorker.getRegistration());
+    const registration =
+      swRegistration ?? (await navigator.serviceWorker.getRegistration());
     const result = await checkForServiceWorkerUpdate(registration);
 
     if (result.status === "available") {
