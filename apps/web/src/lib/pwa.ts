@@ -44,10 +44,14 @@ export async function checkForUpdates(): Promise<UpdateCheckStatus> {
  * Local storage and IndexedDB (including game progress) are left untouched.
  */
 export async function forceRefreshApp(): Promise<void> {
-  const appBasePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname;
+  const appBasePath = new URL(import.meta.env.BASE_URL, window.location.origin)
+    .pathname;
   const isAppUrl = (value: string) => {
     const url = new URL(value);
-    return url.origin === window.location.origin && url.pathname.startsWith(appBasePath);
+    return (
+      url.origin === window.location.origin &&
+      url.pathname.startsWith(appBasePath)
+    );
   };
 
   if ("serviceWorker" in navigator) {
@@ -69,7 +73,9 @@ export async function forceRefreshApp(): Promise<void> {
         const cache = await caches.open(cacheName);
         const requests = await cache.keys();
         await Promise.all(
-          requests.filter((request) => isAppUrl(request.url)).map((request) => cache.delete(request)),
+          requests
+            .filter((request) => isAppUrl(request.url))
+            .map((request) => cache.delete(request)),
         );
         if ((await cache.keys()).length === 0) await caches.delete(cacheName);
       }),
