@@ -174,6 +174,7 @@ export {
   newYearSurprise,
   seasonalEvents,
   isSeasonalEventAvailable,
+  isSeasonalEventPublished,
   challengeLevels,
 } from "./seasonal";
 export type { SeasonalEvent, SeasonalTheme } from "./seasonal";

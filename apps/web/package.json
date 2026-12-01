@@ -14,6 +14,7 @@
   "dependencies": {
     "@duality/game": "workspace:*",
     "@duality/level-format": "workspace:*",
+    "@flofy/pwa-kit": "github:flofy/pwa-kit#d4b19ce9686b4af65fdaed13a2deb31f74067b59",
     "workbox-window": "^7.3.0"
   },
   "devDependencies": {

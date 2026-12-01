@@ -22,7 +22,7 @@
   import NewYearLevelRoute from "./screens/NewYearLevelRoute.svelte";
   import WorldLevels from "./screens/WorldLevels.svelte";
 
-  let { updateSW }: { updateSW: (reloadPage?: boolean) => Promise<void> } = $props();
+  let { updateSW, checkForUpdates, forceRefreshApp }: { updateSW: (reloadPage?: boolean) => Promise<void>; checkForUpdates: () => Promise<"available" | "none" | "unsupported" | "error">; forceRefreshApp: () => Promise<void> } = $props();
 
   let menuOpen = $state(false);
   let burger: HTMLButtonElement | undefined = $state();
@@ -122,6 +122,8 @@
   <BurgerMenu
     open={menuOpen}
     {updateSW}
+    {checkForUpdates}
+    {forceRefreshApp}
     onThemeChange={bumpAppearance}
     onClose={() => (menuOpen = false)}
   />

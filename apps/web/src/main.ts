@@ -1,16 +1,9 @@
 import { mount } from "svelte";
-import { registerSW } from "virtual:pwa-register";
 import App from "./App.svelte";
+import { checkForUpdates, forceRefreshApp, updateSW } from "./lib/pwa";
 import "./style.css";
-
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    window.dispatchEvent(new Event("duality:pwa-update"));
-  },
-});
 
 mount(App, {
   target: document.getElementById("app")!,
-  props: { updateSW },
+  props: { updateSW, checkForUpdates, forceRefreshApp },
 });

@@ -4,6 +4,7 @@ import {
   halloween,
   newYearSurprise,
   isSeasonalEventAvailable,
+  isSeasonalEventPublished,
   validateLevel as validateLevelStructure,
   type Level,
 } from "@duality/level-format";
@@ -134,6 +135,23 @@ describe("seasonal worlds", () => {
     expect(validation.result.solvable).toBe(true);
     expect(estimateDifficulty(validation.result)).not.toBeNull();
   });
+  it("keeps published seasonal collections accessible after their event window", () => {
+    expect(
+      isSeasonalEventPublished(halloween, new Date("2026-10-12T12:00:00Z")),
+    ).toBe(false);
+    expect(
+      isSeasonalEventPublished(halloween, new Date("2026-11-25T12:00:00Z")),
+    ).toBe(true);
+    expect(
+      isSeasonalEventPublished(christmas, new Date("2026-11-30T12:00:00Z")),
+    ).toBe(false);
+    expect(
+      isSeasonalEventPublished(christmas, new Date("2026-12-01T12:00:00Z")),
+    ).toBe(true);
+    expect(
+      isSeasonalEventPublished(christmas, new Date("2027-04-01T12:00:00Z")),
+    ).toBe(true);
+  });
   it("supports recurring cross-year winter availability", () => {
     expect(
       isSeasonalEventAvailable(christmas, new Date("2026-12-24T12:00:00Z")),
@@ -158,5 +176,14 @@ describe("seasonal worlds", () => {
     expect(
       isSeasonalEventAvailable(halloween, new Date("2026-11-04T12:00:00Z")),
     ).toBe(false);
+  });
+  it("activates winter at local midnight on December 1", () => {
+    const beforeMidnight = new Date(2026, 10, 30, 23, 59, 59);
+    const afterMidnight = new Date(2026, 11, 1, 0, 0, 1);
+
+    expect(isSeasonalEventPublished(christmas, beforeMidnight)).toBe(false);
+    expect(isSeasonalEventPublished(christmas, afterMidnight)).toBe(true);
+    expect(isSeasonalEventAvailable(christmas, beforeMidnight)).toBe(false);
+    expect(isSeasonalEventAvailable(christmas, afterMidnight)).toBe(true);
   });
 });

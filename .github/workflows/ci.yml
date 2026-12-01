@@ -21,3 +21,4 @@ jobs:
         pnpm typecheck
         pnpm test
         pnpm build
+        pnpm test:build-paths
