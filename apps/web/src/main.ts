@@ -1,9 +1,9 @@
 import { mount } from "svelte";
 import App from "./App.svelte";
-import { checkForUpdates, updateSW } from "./lib/pwa";
+import { checkForUpdates, forceRefreshApp, updateSW } from "./lib/pwa";
 import "./style.css";
 
 mount(App, {
   target: document.getElementById("app")!,
-  props: { updateSW, checkForUpdates },
+  props: { updateSW, checkForUpdates, forceRefreshApp },
 });
