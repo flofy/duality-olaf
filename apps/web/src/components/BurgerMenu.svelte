@@ -40,11 +40,13 @@
   let {
     open,
     updateSW,
+    checkForUpdates,
     onThemeChange,
     onClose,
   }: {
     open: boolean;
     updateSW: (reloadPage?: boolean) => Promise<void>;
+    checkForUpdates: () => Promise<"available" | "none" | "checking" | "unsupported" | "error">;
     onThemeChange: () => void;
     /** Referme le panneau (actions sans navigation, p. ex. RECOMMENCER). */
     onClose: () => void;
@@ -54,6 +56,7 @@
   let installPrompt = $state.raw<BeforeInstallPromptEvent | null>(getDeferredInstallPrompt());
   let isStandalone = $state(isStandaloneDisplay());
   let updateAvailable = $state(false);
+  let updateCheckStatus = $state<"idle" | "checking" | "available" | "none" | "unsupported" | "error">("idle");
   let controlsMode = $state<ControlsMode>(getControlsMode());
   let swipeEnabled = $state(getSwipeEnabled());
   let boardDisplay = $state<BoardDisplayMode>(getBoardDisplayMode());
@@ -123,7 +126,7 @@
     onThemeChange();
   }
 
-  async function install() {
+  async function checkForAppUpdates() {\n    if (updateCheckStatus === "checking") return;\n    updateCheckStatus = "checking";\n    updateCheckStatus = await checkForUpdates();\n    if (updateCheckStatus === "available") updateAvailable = true;\n  }\n\n  async function install() {
     if (!installPrompt) return;
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
