@@ -29,6 +29,9 @@ importers:
       '@duality/level-format':
         specifier: workspace:*
         version: link:../../packages/level-format
+      '@flofy/pwa-kit':
+        specifier: github:flofy/pwa-kit#d4b19ce9686b4af65fdaed13a2deb31f74067b59
+        version: github.com/flofy/pwa-kit/d4b19ce9686b4af65fdaed13a2deb31f74067b59
       workbox-window:
         specifier: ^7.3.0
         version: 7.4.1
