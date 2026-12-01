@@ -3,10 +3,16 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, ".", "");
+  const env = loadEnv(mode, process.cwd(), "");
+  const configuredBase = process.env.VITE_BASE_PATH || env.VITE_BASE_PATH || "/";
+  const basePath = configuredBase.startsWith("/")
+    ? configuredBase
+    : `/${configuredBase}`;
+  const base = basePath.endsWith("/") ? basePath : `${basePath}/`;
 
   return {
-    // Netlify serves the SPA from the domain root. A relative base breaks assets\n    // when a nested route (for example /dev/levels) is loaded directly.\n    // Subpath deployments can still override this with VITE_BASE_PATH.\n    base: env.VITE_BASE_PATH || "/",
+    // Netlify serves the SPA from the domain root; GitHub Pages uses a subpath.
+    base,
     build: {
       rollupOptions: {
         output: {
@@ -32,6 +38,8 @@ export default defineConfig(({ mode }) => {
           display: "standalone",
           orientation: "portrait",
           lang: "fr",
+          start_url: base,
+          scope: base,
           icons: [
             {
               src: "icons/icon-192.svg",
