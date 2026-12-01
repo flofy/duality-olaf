@@ -30,7 +30,7 @@ export async function checkForUpdates(): Promise<UpdateCheckStatus> {
     }
     if (result.status === "none") return "none";
     if (result.status === "unsupported") return "unsupported";
-    if (result.status === "timeout") return "checking";
+    if (result.status === "timeout") return "error";
     return "error";
   } catch {
     return "error";
