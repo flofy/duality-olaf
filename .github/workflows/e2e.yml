@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   playwright:
-    runs-on: ubuntu-latest
+    # Keep the Playwright system-dependency installation on a stable LTS image.
+    # ubuntu-latest moved to 26.04 and its apt mirrors intermittently time out.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
