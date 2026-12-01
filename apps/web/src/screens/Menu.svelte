@@ -18,10 +18,9 @@
   );
   const seasonalAvailable = [
     { event: halloween, route: "/halloween", icon: "🎃", label: "HALLOWEEN", description: "UNE AVENTURE QUI DONNE DES FRISSONS" },
-    { event: christmas, route: "/winter", icon: "❄️", label: "HIVER", description: "24 NIVEAUX SOUS LA NEIGE" },
   ];
 
-  const adventAvailable = $derived(isSeasonalEventAvailable(christmas, getAppDate()));
+  const winterPublished = $derived(isSeasonalEventPublished(christmas, getAppDate()));
 
   function worldMeta(world: (typeof worlds)[number]): string {
     const stats = getCollectionProgress(world.levels);
@@ -73,7 +72,7 @@
     </div>
   </section>
 
-  {#if seasonalAvailable.some(isEventVisible)}
+  {#if seasonalAvailable.some(isEventVisible) || winterPublished}
     <section class="world-group seasonal-world-group" aria-labelledby="seasonal-worlds-title">
       <div class="world-group-heading">
         <h2 id="seasonal-worlds-title">ÉVÉNEMENTS</h2>
@@ -88,7 +87,7 @@
               label={`${item.label} · ${item.description}`}
               onclick={() => navigate(item.route)}
               variant="primary"
-              class={item.event.theme === "halloween" ? "halloween-promo" : "winter-promo"}
+              class="halloween-promo"
             />
             <div class="world-meta">
               {stats.completed}/{stats.total} niveaux terminés · {stats.stars}/{stats.totalStars} ★
@@ -96,14 +95,20 @@
           </div>
         {/if}
       {/each}
-      {#if adventAvailable}
-        <Button
-          iconText="🎁"
-          label="CALENDRIER DE L'AVENT · 24 SURPRISES"
-          onclick={() => navigate("/advent")}
-          variant="secondary"
-          class="advent-promo"
-        />
+      {#if winterPublished}
+        {@const winterStats = getCollectionProgress(christmas.levels)}
+        <div class="seasonal-world-entry">
+          <Button
+            iconText="❄️"
+            label="LA MAGIE DE L'HIVER · 24 NIVEAUX"
+            onclick={() => navigate("/advent")}
+            variant="primary"
+            class="winter-promo"
+          />
+          <div class="world-meta">
+            {winterStats.completed}/{winterStats.total} niveaux terminés · {winterStats.stars}/{winterStats.totalStars} ★
+          </div>
+        </div>
       {/if}
     </section>
   {/if}
