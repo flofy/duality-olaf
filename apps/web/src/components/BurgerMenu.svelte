@@ -46,7 +46,7 @@
   }: {
     open: boolean;
     updateSW: (reloadPage?: boolean) => Promise<void>;
-    checkForUpdates: () => Promise<"available" | "none" | "checking" | "unsupported" | "error">;
+    checkForUpdates: () => Promise<"available" | "none" | "unsupported" | "error">;
     onThemeChange: () => void;
     /** Referme le panneau (actions sans navigation, p. ex. RECOMMENCER). */
     onClose: () => void;
