@@ -126,7 +126,14 @@
     onThemeChange();
   }
 
-  async function checkForAppUpdates() {\n    if (updateCheckStatus === "checking") return;\n    updateCheckStatus = "checking";\n    updateCheckStatus = await checkForUpdates();\n    if (updateCheckStatus === "available") updateAvailable = true;\n  }\n\n  async function install() {
+  async function checkForAppUpdates() {
+    if (updateCheckStatus === "checking") return;
+    updateCheckStatus = "checking";
+    updateCheckStatus = await checkForUpdates();
+    if (updateCheckStatus === "available") updateAvailable = true;
+  }
+
+  async function install() {
     if (!installPrompt) return;
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
@@ -240,9 +247,13 @@
         <AudioSettings />
       </section>
 
-      {#if canInstall || updateAvailable}
-        <section class="menu-group" aria-labelledby="menu-group-app">
+      <section class="menu-group" aria-labelledby="menu-group-app">
           <h3 id="menu-group-app" class="menu-group-title">APPLICATION</h3>
+          <button type="button" class="menu-item" onclick={() => void checkForAppUpdates()} disabled={updateCheckStatus === "checking"}>
+            <span class="menu-item-icon" aria-hidden="true">🔄</span>
+            <span class="menu-item-label">{updateCheckStatus === "checking" ? "VÉRIFICATION…" : "VÉRIFIER LES MISES À JOUR"}</span>
+          </button>
+          {#if updateCheckStatus === "none"}<p class="menu-item-hint" role="status">Vous utilisez la dernière version.</p>{:else if updateCheckStatus === "error"}<p class="menu-item-hint" role="status">Vérification impossible. Réessayez.</p>{:else if updateCheckStatus === "unsupported"}<p class="menu-item-hint" role="status">Vérification indisponible sur ce navigateur.</p>{/if}
           {#if canInstall}
             <button type="button" class="menu-item" onclick={() => void install()}>
               <span class="menu-item-icon" aria-hidden="true">📱</span>
@@ -256,7 +267,6 @@
             </button>
           {/if}
         </section>
-      {/if}
 
       {#if isLevelLabEnabled}
         <section class="menu-group dev-group" aria-labelledby="menu-group-dev">
