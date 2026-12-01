@@ -40,11 +40,13 @@
   let {
     open,
     updateSW,
+    checkForUpdates,
     onThemeChange,
     onClose,
   }: {
     open: boolean;
     updateSW: (reloadPage?: boolean) => Promise<void>;
+    checkForUpdates: () => Promise<"available" | "none" | "unsupported" | "error">;
     onThemeChange: () => void;
     /** Referme le panneau (actions sans navigation, p. ex. RECOMMENCER). */
     onClose: () => void;
@@ -54,6 +56,7 @@
   let installPrompt = $state.raw<BeforeInstallPromptEvent | null>(getDeferredInstallPrompt());
   let isStandalone = $state(isStandaloneDisplay());
   let updateAvailable = $state(false);
+  let updateCheckStatus = $state<"idle" | "checking" | "available" | "none" | "unsupported" | "error">("idle");
   let controlsMode = $state<ControlsMode>(getControlsMode());
   let swipeEnabled = $state(getSwipeEnabled());
   let boardDisplay = $state<BoardDisplayMode>(getBoardDisplayMode());
@@ -121,6 +124,13 @@
     setSkinPreference(next);
     skin = next;
     onThemeChange();
+  }
+
+  async function checkForAppUpdates() {
+    if (updateCheckStatus === "checking") return;
+    updateCheckStatus = "checking";
+    updateCheckStatus = await checkForUpdates();
+    if (updateCheckStatus === "available") updateAvailable = true;
   }
 
   async function install() {
@@ -237,9 +247,13 @@
         <AudioSettings />
       </section>
 
-      {#if canInstall || updateAvailable}
-        <section class="menu-group" aria-labelledby="menu-group-app">
+      <section class="menu-group" aria-labelledby="menu-group-app">
           <h3 id="menu-group-app" class="menu-group-title">APPLICATION</h3>
+          <button type="button" class="menu-item" onclick={() => void checkForAppUpdates()} disabled={updateCheckStatus === "checking"}>
+            <span class="menu-item-icon" aria-hidden="true">🔄</span>
+            <span class="menu-item-label">{updateCheckStatus === "checking" ? "VÉRIFICATION…" : "VÉRIFIER LES MISES À JOUR"}</span>
+          </button>
+          {#if updateCheckStatus === "none"}<p class="menu-item-hint" role="status">Vous utilisez la dernière version.</p>{:else if updateCheckStatus === "error"}<p class="menu-item-hint" role="status">Vérification impossible. Réessayez.</p>{:else if updateCheckStatus === "unsupported"}<p class="menu-item-hint" role="status">Vérification indisponible sur ce navigateur.</p>{/if}
           {#if canInstall}
             <button type="button" class="menu-item" onclick={() => void install()}>
               <span class="menu-item-icon" aria-hidden="true">📱</span>
@@ -253,7 +267,6 @@
             </button>
           {/if}
         </section>
-      {/if}
 
       {#if isLevelLabEnabled}
         <section class="menu-group dev-group" aria-labelledby="menu-group-dev">
