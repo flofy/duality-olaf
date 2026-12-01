@@ -4,7 +4,8 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const configuredBase = process.env.VITE_BASE_PATH || env.VITE_BASE_PATH || "/";
+  const configuredBase =
+    process.env.VITE_BASE_PATH || env.VITE_BASE_PATH || "/";
   const basePath = configuredBase.startsWith("/")
     ? configuredBase
     : `/${configuredBase}`;

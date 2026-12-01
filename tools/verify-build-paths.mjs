@@ -33,7 +33,10 @@ for (const deployment of deployments) {
   const manifestPath = resolve(dist, "manifest.webmanifest");
   const serviceWorkerPath = resolve(dist, "sw.js");
   assert.ok(existsSync(htmlPath), `${deployment.name}: index.html is missing`);
-  assert.ok(existsSync(manifestPath), `${deployment.name}: manifest is missing`);
+  assert.ok(
+    existsSync(manifestPath),
+    `${deployment.name}: manifest is missing`,
+  );
   assert.ok(
     existsSync(serviceWorkerPath),
     `${deployment.name}: generated service worker is missing`,
@@ -45,7 +48,10 @@ for (const deployment of deployments) {
     ...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g),
   ].map((match) => match[1]);
 
-  assert.ok(assetUrls.length > 0, `${deployment.name}: no JS/CSS assets found in HTML`);
+  assert.ok(
+    assetUrls.length > 0,
+    `${deployment.name}: no JS/CSS assets found in HTML`,
+  );
   for (const url of assetUrls) {
     assert.ok(
       url.startsWith(deployment.base),
@@ -64,5 +70,7 @@ for (const deployment of deployments) {
     `${deployment.name}: manifest scope must match the deployment base`,
   );
 
-  console.log(`✓ ${deployment.name}: assets, manifest and service worker are correctly based at ${deployment.base}`);
+  console.log(
+    `✓ ${deployment.name}: assets, manifest and service worker are correctly based at ${deployment.base}`,
+  );
 }
