@@ -41,12 +41,14 @@
     open,
     updateSW,
     checkForUpdates,
+    forceRefreshApp,
     onThemeChange,
     onClose,
   }: {
     open: boolean;
     updateSW: (reloadPage?: boolean) => Promise<void>;
     checkForUpdates: () => Promise<"available" | "none" | "unsupported" | "error">;
+    forceRefreshApp: () => Promise<void>;
     onThemeChange: () => void;
     /** Referme le panneau (actions sans navigation, p. ex. RECOMMENCER). */
     onClose: () => void;
@@ -57,6 +59,7 @@
   let isStandalone = $state(isStandaloneDisplay());
   let updateAvailable = $state(false);
   let updateCheckStatus = $state<"idle" | "checking" | "available" | "none" | "unsupported" | "error">("idle");
+  let forceRefreshStatus = $state<"idle" | "refreshing" | "error">("idle");
   let controlsMode = $state<ControlsMode>(getControlsMode());
   let swipeEnabled = $state(getSwipeEnabled());
   let boardDisplay = $state<BoardDisplayMode>(getBoardDisplayMode());
@@ -131,6 +134,16 @@
     updateCheckStatus = "checking";
     updateCheckStatus = await checkForUpdates();
     if (updateCheckStatus === "available") updateAvailable = true;
+  }
+
+  async function forceAppRefresh() {
+    if (forceRefreshStatus === "refreshing") return;
+    forceRefreshStatus = "refreshing";
+    try {
+      await forceRefreshApp();
+    } catch {
+      forceRefreshStatus = "error";
+    }
   }
 
   async function install() {
@@ -254,6 +267,12 @@
             <span class="menu-item-label">{updateCheckStatus === "checking" ? "VÉRIFICATION…" : "VÉRIFIER LES MISES À JOUR"}</span>
           </button>
           {#if updateCheckStatus === "none"}<p class="menu-item-hint" role="status">Vous utilisez la dernière version.</p>{:else if updateCheckStatus === "error"}<p class="menu-item-hint" role="status">Vérification impossible. Réessayez.</p>{:else if updateCheckStatus === "unsupported"}<p class="menu-item-hint" role="status">Vérification indisponible sur ce navigateur.</p>{/if}
+          <button type="button" class="menu-item" onclick={() => void forceAppRefresh()} disabled={forceRefreshStatus === "refreshing"}>
+            <span class="menu-item-icon" aria-hidden="true">⚡</span>
+            <span class="menu-item-label">{forceRefreshStatus === "refreshing" ? "RAFRAÎCHISSEMENT…" : "FORCER LA MISE À JOUR"}</span>
+          </button>
+          <p class="menu-item-hint" role="note">Réinitialise le cache de l’application sans supprimer la progression.</p>
+          {#if forceRefreshStatus === "error"}<p class="menu-item-hint" role="alert">Impossible de vider le cache. Rechargez la page manuellement.</p>{/if}
           {#if canInstall}
             <button type="button" class="menu-item" onclick={() => void install()}>
               <span class="menu-item-icon" aria-hidden="true">📱</span>
