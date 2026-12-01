@@ -72,33 +72,37 @@ export const challengeLevels: readonly Level[] = Object.entries(
     return level;
   });
 
+/** Calendar day number within the local calendar year. */
 function dayOfYear(date: Date): number {
-  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
+  const yearStart = new Date(date.getFullYear(), 0, 1);
+  const localDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
   return (
-    Math.floor(
-      (Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) -
-        yearStart) /
-        86_400_000,
-    ) + 1
+    Math.floor((localDate.getTime() - yearStart.getTime()) / 86_400_000) + 1
   );
 }
+
 function calendarDay(month: number, day: number, year: number): number {
-  return dayOfYear(new Date(Date.UTC(year, month - 1, day)));
+  return dayOfYear(new Date(year, month - 1, day));
 }
+
+/**
+ * Seasonal dates follow the visitor's local calendar, not UTC.
+ * This keeps events visible from midnight in the user's timezone.
+ */
 export function isSeasonalEventPublished(
   event: SeasonalEvent,
   date = new Date(),
 ): boolean {
-  const published = Date.UTC(
+  const published = new Date(
     event.publishedAt.year,
     event.publishedAt.month - 1,
     event.publishedAt.day,
   );
-  const current = Date.UTC(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
-  );
+  const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   return current >= published;
 }
 
@@ -106,7 +110,7 @@ export function isSeasonalEventAvailable(
   event: SeasonalEvent,
   date = new Date(),
 ): boolean {
-  const year = date.getUTCFullYear();
+  const year = date.getFullYear();
   const start = calendarDay(event.start.month, event.start.day, year);
   const endYear = event.end.month < event.start.month ? year + 1 : year;
   const end = calendarDay(event.end.month, event.end.day, endYear);
